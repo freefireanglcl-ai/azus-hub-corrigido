@@ -1,0 +1,58 @@
+
+local url = "https://raw.githubusercontent.com/freefireanglcl-ai/azus-hub/refs/heads/main/AZUS_HUB_com_Dive%20(7).txt"
+
+local ok, source = pcall(function()
+    return game:HttpGet(url)
+end)
+
+if not ok then
+    warn("Erro ao baixar AZUS HUB: "..tostring(source))
+    return
+end
+
+local function replaceOnce(old, new)
+    local a, b = source:find(old, 1, true)
+    if not a then
+        warn("Trecho nao encontrado: "..old)
+        return false
+    end
+    source = source:sub(1, a-1)..new..source:sub(b+1)
+    return true
+end
+
+-- Remove os icones acima dos nomes das abas
+replaceOnce(
+    [[Text=icon.."\n"..name]],
+    [[Text=name]]
+)
+
+-- Botao de configuracoes
+replaceOnce(
+    [[Text="���",TextSize=15,TextColor3=Color3.new(1,1,1),BorderSizePixel=0},bar)]],
+    [[Text="⚙️",TextSize=15,TextColor3=Color3.new(1,1,1),BorderSizePixel=0},bar)]]
+)
+
+-- Botao de minimizar
+replaceOnce(
+    [[Text="���",Font=Enum.Font.GothamBold,TextSize=14,TextColor3=Color3.new(1,1,1),BorderSizePixel=0},bar)]],
+    [[Text="-",Font=Enum.Font.GothamBold,TextSize=14,TextColor3=Color3.new(1,1,1),BorderSizePixel=0},bar)]]
+)
+
+-- Simbolo ao restaurar o painel
+replaceOnce(
+    [[mini.Text=small and "+" or "���"]],
+    [[mini.Text=small and "+" or "-"]]
+)
+
+local func, err = loadstring(source)
+
+if not func then
+    warn("Erro ao compilar: "..tostring(err))
+    return
+end
+
+local success, result = pcall(func)
+
+if not success then
+    warn("Erro ao executar: "..tostring(result))
+end
